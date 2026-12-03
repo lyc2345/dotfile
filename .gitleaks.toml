@@ -1,0 +1,21 @@
+# Secret scanning rules for this public repo.
+# Used by hooks/pre-commit; manual full-history scan:
+#   gitleaks git . --config .gitleaks.toml --redact
+
+[extend]
+useDefault = true
+
+# Default rules only catch known token formats and high-entropy strings,
+# so human-chosen passwords (e.g. PASSWORD=abc123) slip through.
+[[rules]]
+id = "literal-password-assignment"
+description = "Password/token/secret assigned a literal value instead of a $VARIABLE"
+regex = '''(?i)(passw(or)?d|passwd|pwd|secret|token)[A-Z_]*\s*[=:]\s*["']?([^\s"'$\{][^\s"']{3,})'''
+secretGroup = 3
+[[rules.allowlists]]
+description = "Placeholders and the marker left by history scrubbing"
+regexes = ['''(?i)^(true|false|null|none|stdin|example|changeme|your_?\w*|x{3,}|\*\*\*REMOVED\*\*\*)$''']
+
+[[allowlists]]
+description = "Vendored third-party code"
+paths = ['''^\.vim/autoload/plug\.vim(\.old)?$''']

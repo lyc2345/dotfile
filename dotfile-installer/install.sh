@@ -99,3 +99,7 @@ for entry in "${link_entries[@]}"; do
     echo "symlink: '$target' exists"
   fi
 done
+
+# Enable repo-tracked git hooks (secret scanning before each commit)
+git -C "$DOTFILES_ROOT" config core.hooksPath hooks
+echo "git hooks: core.hooksPath=hooks"

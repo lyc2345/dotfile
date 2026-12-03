@@ -47,6 +47,20 @@ cp ~/.dotfile/.zsh/.ai.local.example ~/.zsh/.ai.local
 # then fill in GITLAB_USER, GITLAB_TOKEN, AWS_ACCOUNT_ID_AP, etc.
 ```
 
+### 6. Secret scanning
+
+`dotfile-installer/install.sh` sets `core.hooksPath=hooks`, so every commit runs
+`hooks/pre-commit`, which scans staged changes with [gitleaks](https://github.com/gitleaks/gitleaks)
+using `.gitleaks.toml`. Commits are blocked if a secret is found or gitleaks is missing.
+
+Full-history scan:
+
+```bash
+cd ~/.dotfile && gitleaks git . --config .gitleaks.toml --redact
+```
+
+Bypass only for a confirmed false positive: `git commit --no-verify`.
+
 ## Structure
 
 | Path | Purpose |
@@ -58,6 +72,8 @@ cp ~/.dotfile/.zsh/.ai.local.example ~/.zsh/.ai.local
 | `nvim/` | Neovim config (submodule) |
 | `wezterm/` | Wezterm config (submodule) |
 | `karabiner/` | Karabiner-Elements key mapping |
+| `hooks/` | Git hooks (gitleaks pre-commit) |
+| `.gitleaks.toml` | Secret scanning rules |
 | `.hammerspoon/` | Hammerspoon automation scripts |
 | `ohmyzsh/` | Oh My Zsh (submodule) |
 | `powerlevel10k/` | Powerlevel10k theme (submodule) |
