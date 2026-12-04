@@ -33,7 +33,7 @@
                             {
                                 "from": {
                                     "key_code": ",",
-                                    "modifiers": { "mandatory": ["left_command", "right_command", "right_control", "right_shift", "right_option"] }
+                                    "modifiers": { "mandatory": ["right_command", "right_control", "right_shift", "right_option"] }
                                 },
                                 "to": [{ "key_code": "home" }],
                                 "type": "basic"
@@ -41,7 +41,7 @@
                             {
                                 "from": {
                                     "key_code": ".",
-                                    "modifiers": { "mandatory": ["left_command", "right_command", "right_control", "right_shift", "right_option"] }
+                                    "modifiers": { "mandatory": ["right_command", "right_control", "right_shift", "right_option"] }
                                 },
                                 "to": [{ "key_code": "end" }],
                                 "type": "basic"
