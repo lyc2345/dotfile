@@ -11,18 +11,7 @@ skip()   { echo "  skip: $*"; }
 ok()     { echo "  ok: $*"; }
 
 # ---------------------------------------------------------------------------
-# 1. Git submodules
-# ---------------------------------------------------------------------------
-header "Git submodules"
-if [[ -f "$DOTFILES_ROOT/.gitmodules" ]]; then
-  git -C "$DOTFILES_ROOT" submodule update --init --recursive
-  ok "submodules up to date"
-else
-  skip "no .gitmodules found"
-fi
-
-# ---------------------------------------------------------------------------
-# 2. Homebrew
+# 1. Homebrew
 # ---------------------------------------------------------------------------
 header "Homebrew"
 if command -v brew &>/dev/null; then
@@ -33,8 +22,16 @@ else
   ok "Homebrew installed"
 fi
 
+# A fresh install isn't on PATH yet (Apple Silicon: /opt/homebrew, Intel: /usr/local)
+if ! command -v brew &>/dev/null; then
+  for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [[ -x "$brew_bin" ]] && eval "$("$brew_bin" shellenv)" && break
+  done
+fi
+command -v brew &>/dev/null || { echo "  error: brew not found after install" >&2; exit 1; }
+
 # ---------------------------------------------------------------------------
-# 3. Homebrew packages (Brewfile)
+# 2. Homebrew packages (Brewfile)
 # ---------------------------------------------------------------------------
 header "Homebrew packages"
 if [[ ! -f "$BREWFILE" ]]; then
@@ -45,19 +42,19 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 4. Language runtimes
+# 3. Language runtimes
 # ---------------------------------------------------------------------------
 header "Language runtimes"
 bash "$SCRIPT_DIR/install-language-runtimes.sh"
 
 # ---------------------------------------------------------------------------
-# 5. Zsh plugins
+# 4. Zsh plugins
 # ---------------------------------------------------------------------------
 header "Zsh plugins"
 bash "$SCRIPT_DIR/install-zsh-plugins.sh"
 
 # ---------------------------------------------------------------------------
-# 6. Binary tools
+# 5. Binary tools
 # ---------------------------------------------------------------------------
 header "Binary tools"
 TOOLS_DIR="$DOTFILES_ROOT/tools"
@@ -74,14 +71,7 @@ else
   ok "slack-term downloaded"
 fi
 
-# Expose tools dir on PATH (append to ~/.zshrc if not already present)
-TOOLS_PATH_LINE="export PATH=\"$TOOLS_DIR:\$PATH\""
-if grep -qF "$TOOLS_DIR" "$HOME/.zshrc" 2>/dev/null; then
-  skip "tools PATH already in ~/.zshrc"
-else
-  echo "$TOOLS_PATH_LINE" >> "$HOME/.zshrc"
-  ok "added tools to PATH in ~/.zshrc"
-fi
+# tools/ is put on PATH by .zsh/.path.zsh (no edits to ~/.zshrc, a repo symlink)
 
 echo
 echo "All done."

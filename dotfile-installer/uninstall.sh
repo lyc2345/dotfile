@@ -2,33 +2,14 @@
 
 set -euo pipefail
 
-link_targets=(
-  "$HOME/.bash_profile"
-  "$HOME/.bashrc"
-  "$HOME/.fzf"
-  "$HOME/.gitmessage"
-  "$HOME/.hammerspoon"
-  "$HOME/.homebrew"
-  "$HOME/.mackup.cfg"
-  "$HOME/.tigrc"
-  "$HOME/.tmux"
-  "$HOME/.tmux.conf"
-  "$HOME/.vim"
-  "$HOME/.vimrc"
-  "$HOME/.vsvimrc"
-  "$HOME/.xvimrc"
-  "$HOME/.zprofile"
-  "$HOME/.zsh"
-  "$HOME/.zshrc"
-  "$HOME/.zshrc_withoutp10k"
-  "$HOME/dircolors"
-  "$HOME/iterm2-color-schemes"
-  "$HOME/ohmyzsh"
-  "$HOME/powerlevel10k"
-  "$HOME/.config/nvim"
-  "$HOME/.config/wezterm"
-  "$HOME/.config/karabiner"
-)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=link-entries.sh
+source "$SCRIPT_DIR/link-entries.sh"
+
+link_targets=()
+for entry in "${link_entries[@]}"; do
+  link_targets+=("${entry#*|}")
+done
 
 for target in "${link_targets[@]}"; do
   if [[ ! -L "$target" ]]; then

@@ -1,5 +1,9 @@
+# Single source of truth for packages; installed by package-installer/install.sh.
+# zsh is intentionally absent: the setup uses macOS's native /bin/zsh.
+
 # CLI tools
 brew "coreutils"
+brew "gnu-sed"
 brew "git"
 brew "gh"
 brew "jq"
@@ -9,9 +13,13 @@ brew "tig"
 brew "thefuck"
 brew "autojump"
 brew "ack"
+brew "tmux"
+brew "vim"
+brew "cmake"
 
-# Shell
-brew "zsh"
+# Repo tooling: secret scanning (pre-commit hook) and app-settings sync
+brew "gitleaks"
+brew "mackup"
 
 # Language version managers
 brew "pyenv"
@@ -20,6 +28,7 @@ brew "fnm"
 
 # Containers
 brew "docker-compose"
+cask "docker-desktop"
 
 # Editors
 brew "neovim"
@@ -35,6 +44,17 @@ cask "visual-studio-code"
 # macOS tools
 cask "hammerspoon"
 cask "karabiner-elements"
+cask "alfred"
+cask "istat-menus"
+cask "dash"
+cask "1password"
+
+# Sync: private repos (local-git), Mackup data and secrets live in Dropbox
+cask "dropbox"
+
+# Mac App Store (requires being signed in to the App Store)
+brew "mas"
+mas "Magnet", id: 441258766
 
 # AI
 cask "claude"

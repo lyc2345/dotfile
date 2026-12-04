@@ -4,17 +4,41 @@ Stan's dotfiles for macOS development environment.
 
 ## New Machine Setup
 
-### 1. Clone with submodules
-
 ```bash
-git clone --recurse-submodules https://github.com/lyc2345/dotfile.git ~/.dotfile
+xcode-select --install                                   # git + compilers
+git clone https://github.com/lyc2345/dotfile.git ~/.dotfile
+~/.dotfile/bootstrap.sh
 ```
 
-If already cloned without submodules:
+`bootstrap.sh` runs every step below in order and is safe to re-run: each step
+skips what is already done, a failing step is reported at the end without
+stopping the rest, and only missing prerequisites abort.
+
+| # | Step | What it does |
+|---|---|---|
+| 1 | prerequisites | macOS, Xcode CLT, native `/bin/zsh`, ohmyzsh submodule |
+| 2 | `submodules` | checks out public submodules that are still empty; ones already present are left untouched |
+| 3 | `link` | `dotfile-installer/install.sh`: symlinks, `~/.secrets`, private git mapping, hooks |
+| 4 | `packages` | `package-installer/install.sh`: Homebrew, Brewfile, runtimes, zsh plugins |
+| 5 | `private` | once Dropbox has synced: private submodules (agent-skills) and the Claude Code adapter |
+| 6 | `mackup` | `mackup restore` (asks before overwriting) and the Xcode link |
+| 7 | `macos` | `package-installer/setup-macos.sh` |
+| 8 | summary | failures, skipped steps and what needs you (Dropbox sign-in, `gh auth login`, SSH key, secrets, login shell) |
+
+On a new machine, sign in to Dropbox after the first run, wait for it to sync,
+then run `bootstrap.sh` again for steps 5 and 6. Skip steps by name with
+`BOOTSTRAP_SKIP="packages macos" ~/.dotfile/bootstrap.sh`.
+
+The sections below describe each piece for running or debugging it alone.
+
+### 1. Submodules
 
 ```bash
 cd ~/.dotfile && git submodule update --init --recursive
 ```
+
+This resets submodules you've moved ahead locally to the recorded commit;
+`bootstrap.sh` only initializes empty ones.
 
 #### Private submodules (owner only)
 
@@ -130,7 +154,8 @@ for those. Alfred and Dash use their own sync.
 | Path | Purpose |
 |------|---------|
 | `dotfile-installer/` | Symlink manager for shell and editor configs |
-| `package-installer/` | Homebrew bundle, zsh plugins, macOS settings |
+| `bootstrap.sh` | New-machine setup entry point (runs the installers in order) |
+| `package-installer/` | Brewfile (single source), Homebrew bundle, zsh plugins, macOS settings |
 | `.zsh/` | Zsh configuration and functions |
 | `.vim/` | Vim configuration |
 | `nvim/` | Neovim config (submodule) |

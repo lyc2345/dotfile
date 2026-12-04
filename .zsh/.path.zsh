@@ -24,6 +24,9 @@ export PATH="$HOME/.pyenv/shims:$PATH"
 export PATH="$HOME/.rbenv/shims:$PATH"
 export PATH="$HOME/.nodenv/shims:$PATH"
 
+# Repo-provided binaries (package-installer downloads them here)
+export PATH="$HOME/.dotfile/tools:$PATH"
+
 # Fzf
 export FZF_BASE="$HOME/.dotfile/.config/.fzf/install"
 
