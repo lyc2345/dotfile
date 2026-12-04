@@ -56,7 +56,8 @@ _load_settings() {
 
 _load_functions() {
   # load custom executable functions
-  for function in ~/.zsh/functions/*; do
+  # (N-.): regular files only; no error when the directory is empty
+  for function in ~/.zsh/functions/*(N-.); do
     source $function
     #echo "loaded functions: $function"
   done
@@ -64,10 +65,14 @@ _load_functions() {
 
 _load_local_setting() {
     color_highlight='\x1b[34;1m'
-    # Local config first
-    echo "loaded user config: ${color_highlight}$HOME/.zsh/.zshrc.local${color_default}"
-    [[ -f ~/.zsh/.zshrc.local ]] && source ~/.zsh/.zshrc.local
-    [[ -f ~/.zsh/.ai.local ]] && source ~/.zsh/.ai.local
+    # Each file is optional; source it only when it exists
+    local private_init="${DOTFILE_PRIVATE_DIR:-$HOME/.dotfile/private}/zsh/init.zsh"
+    local local_file
+    for local_file in "$HOME/.zsh/.zshrc.local" "$private_init" "$HOME/.zsh/.ai.local"; do
+        [[ -f "$local_file" ]] || continue
+        source "$local_file"
+        echo "loaded user config: ${color_highlight}$local_file${color_default}"
+    done
 }
 
 
@@ -90,7 +95,7 @@ export PKG_CONFIG_PATH="/opt/homebrew/opt/openssl@1.0/lib/pkgconfig"
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 # bun completions
-[ -s "/Users/stan/.bun/_bun" ] && source "/Users/stan/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # bun
 export BUN_INSTALL="$HOME/.bun"

@@ -91,7 +91,7 @@ Plugin 'joshdick/onedark.vim'
 Plugin 'sonph/onehalf', { 'rtp': 'vim' }
 
 " swift syntax Highlight
-" Plugin 'file:///Users/stan/.swiftenv/shims/swift', {'rtp': 'utils/vim/','name': 'Swift-Syntax'}
+" Plugin 'file://$HOME/.swiftenv/shims/swift', {'rtp': 'utils/vim/','name': 'Swift-Syntax'}
 
 " File manager
 Plugin 'vifm/vifm.vim'

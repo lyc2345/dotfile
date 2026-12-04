@@ -44,7 +44,7 @@ Sets keyboard repeat speed, trackpad speed, and other system preferences:
 
 ```bash
 cp ~/.dotfile/.zsh/.ai.local.example ~/.zsh/.ai.local
-# then fill in GITLAB_USER, GITLAB_TOKEN, AWS_ACCOUNT_ID_AP, etc.
+# then fill in your API keys
 ```
 
 ### 6. Secret scanning
