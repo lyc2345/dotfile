@@ -22,6 +22,8 @@
 [submodule "fasd"]
 	path = fasd
 	url = https://github.com/whjvenyl/fasd.git
-[submodule ".agent-skills"]
-	path = .agent-skills
-	url = /Users/stan/.dotfile/dotfile-installer/../.agent-skills
+[submodule "agent-skills"]
+	path = agent-skills
+	url = private:agent-skills.git
+	branch = master
+	update = none

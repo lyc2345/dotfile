@@ -16,6 +16,24 @@ If already cloned without submodules:
 cd ~/.dotfile && git submodule update --init --recursive
 ```
 
+#### Private submodules (owner only)
+
+Private repos use `url = private:<name>.git` and `update = none` in `.gitmodules`,
+so a normal clone skips them cleanly. `dotfile-installer/install.sh` (step 3)
+writes `git/private.gitconfig` (gitignored), which maps `private:` to
+`$PRIVATE_GIT_ROOT` (default `~/Dropbox/Mackup/local-git`) and adds the `git sup`
+alias. After step 3:
+
+```bash
+cd ~/.dotfile
+git sup --init --checkout agent-skills     # first checkout
+~/.dotfile/dotfile-installer/install.sh    # re-run to link ~/agent-skills
+git sup --remote --merge agent-skills      # pull updates later
+```
+
+`git sup` allows local-path remotes for that one command only
+(`protocol.file.allow=always`) instead of relaxing it globally.
+
 ### 2. Install packages
 
 Installs Homebrew (if missing), all Brewfile packages, and zsh plugins:
@@ -71,6 +89,7 @@ Bypass only for a confirmed false positive: `git commit --no-verify`.
 | `.vim/` | Vim configuration |
 | `nvim/` | Neovim config (submodule) |
 | `wezterm/` | Wezterm config (submodule) |
+| `agent-skills/` | Agent skill library (private submodule) |
 | `karabiner/` | Karabiner-Elements key mapping |
 | `hooks/` | Git hooks (gitleaks pre-commit) |
 | `.gitleaks.toml` | Secret scanning rules |

@@ -1,0 +1,5 @@
+# Read by git as ~/.config/git/config (in addition to ~/.gitconfig).
+# private.gitconfig is generated per machine by dotfile-installer/install.sh
+# and gitignored; git silently skips the include when it does not exist.
+[include]
+    path = private.gitconfig
