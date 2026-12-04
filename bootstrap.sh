@@ -90,27 +90,13 @@ check_prerequisites() {
 }
 
 # ---------------------------------------------------------------------------
-# 2. Public submodules (private ones have update = none and are skipped)
-#    Only empty (never checked out) submodules are initialized: a plain
-#    `submodule update` would reset ones you've moved ahead locally (e.g.
-#    nvim on a newer commit) back to the commit recorded in this repo.
+# 2. Public submodules, always at the latest commit of their tracked branch
+#    (not pinned; local commits inside a submodule are merged, not dropped)
 # ---------------------------------------------------------------------------
 step_submodules() {
   header "Submodules"
-  local key path initialized=0 present=0
-  while read -r key path; do
-    # update = none marks private submodules; the private step fetches them
-    if [[ "$(git -C "$DOTFILES_ROOT" config -f .gitmodules --get "${key%.path}.update")" == "none" ]]; then
-      continue
-    fi
-    if [[ -n "$(ls -A "$DOTFILES_ROOT/$path" 2> /dev/null)" ]]; then
-      present=$((present + 1))
-      continue
-    fi
-    git -C "$DOTFILES_ROOT" submodule update --init --recursive -- "$path" || return 1
-    initialized=$((initialized + 1))
-  done < <(git -C "$DOTFILES_ROOT" config -f .gitmodules --get-regexp '\.path$')
-  ok "submodules: $initialized initialized, $present already present (left untouched)"
+  "$DOTFILES_ROOT/dotfile-installer/update-submodules.sh" || return 1
+  ok "public submodules at latest"
 }
 
 # ---------------------------------------------------------------------------
@@ -145,14 +131,15 @@ step_private() {
   # Regenerates git/private.gitconfig now that PRIVATE_GIT_ROOT exists
   "$DOTFILES_ROOT/dotfile-installer/install.sh" > /dev/null || return 1
 
-  if [[ -z "$(ls -A "$DOTFILES_ROOT/agent-skills" 2> /dev/null)" ]]; then
-    git -C "$DOTFILES_ROOT" -c protocol.file.allow=always \
-      submodule update --init --checkout agent-skills || return 1
-    ok "agent-skills checked out"
+  local was_empty=0
+  [[ -z "$(ls -A "$DOTFILES_ROOT/agent-skills" 2> /dev/null)" ]] && was_empty=1
+  # Command-line --merge overrides update = none; latest of the tracked branch
+  git -C "$DOTFILES_ROOT" -c protocol.file.allow=always \
+    submodule update --init --remote --merge -- agent-skills || return 1
+  ok "agent-skills at latest"
+  if [[ $was_empty -eq 1 ]]; then
     # Second run links ~/agent-skills now that the submodule has content
     "$DOTFILES_ROOT/dotfile-installer/install.sh" > /dev/null || return 1
-  else
-    ok "agent-skills already checked out"
   fi
 
   local adapter="$DOTFILES_ROOT/agent-skills/adapters/claude-code/link-skills.sh"

@@ -17,7 +17,7 @@ stopping the rest, and only missing prerequisites abort.
 | # | Step | What it does |
 |---|---|---|
 | 1 | prerequisites | macOS, Xcode CLT, native `/bin/zsh`, ohmyzsh submodule |
-| 2 | `submodules` | checks out public submodules that are still empty; ones already present are left untouched |
+| 2 | `submodules` | `dotfile-installer/update-submodules.sh`: every public submodule to the latest commit of its tracked branch |
 | 3 | `link` | `dotfile-installer/install.sh`: symlinks, `~/.secrets`, private git mapping, hooks |
 | 4 | `packages` | `package-installer/install.sh`: Homebrew, Brewfile, runtimes, zsh plugins |
 | 5 | `private` | once Dropbox has synced: private submodules (agent-skills) and the Claude Code adapter |
@@ -33,12 +33,17 @@ The sections below describe each piece for running or debugging it alone.
 
 ### 1. Submodules
 
+Submodules are not pinned: each one follows the `branch` set in `.gitmodules`
+(e.g. `wezterm` tracks `release`), and `ignore = all` keeps this repo from
+recording or reporting their commits. Bring them all to the latest:
+
 ```bash
-cd ~/.dotfile && git submodule update --init --recursive
+~/.dotfile/dotfile-installer/update-submodules.sh
 ```
 
-This resets submodules you've moved ahead locally to the recorded commit;
-`bootstrap.sh` only initializes empty ones.
+It merges upstream into each submodule, so local commits there are kept.
+Avoid a plain `git submodule update`: it resets submodules to the stale
+commit recorded in this repo.
 
 #### Private submodules (owner only)
 
