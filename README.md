@@ -60,10 +60,29 @@ Sets keyboard repeat speed, trackpad speed, and other system preferences:
 
 ### 5. Set up local secrets
 
+Secrets never go into any git repo. Put them in `~/.secrets` (created with
+mode 700 by `dotfile-installer/install.sh`) and re-run the installer; it
+tightens permissions (files 600, dirs 700) and links each one into place:
+
+| `~/.secrets/` | Linked to |
+|---|---|
+| `ai.local` | `~/.zsh/.ai.local` (see `.zsh/.ai.local.example`) |
+| `aws/` | `~/.aws` |
+| `netrc` | `~/.netrc` |
+| `ssh_config` | `~/.ssh/config` |
+
 ```bash
-cp ~/.dotfile/.zsh/.ai.local.example ~/.zsh/.ai.local
-# then fill in your API keys
+cp ~/.dotfile/.zsh/.ai.local.example ~/.secrets/ai.local   # then fill in API keys
+~/.dotfile/dotfile-installer/install.sh
 ```
+
+Missing entries are skipped, and existing real files are never overwritten:
+move them into `~/.secrets` first.
+
+Whether secrets sync across machines depends only on what `~/.secrets` is:
+a plain directory stays local; replacing it with a symlink to a synced folder
+(e.g. `~/Dropbox/Mackup/secrets`) shares them. Override the location with
+`SECRETS_DIR`. SSH private keys are better generated per machine than synced.
 
 ### 6. Secret scanning
 

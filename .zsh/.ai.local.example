@@ -1,5 +1,5 @@
-# Copy this file to ~/.zsh/.ai.local and fill in your values.
-# .ai.local is gitignored and never committed.
+# Copy this file to ~/.secrets/ai.local and fill in your values; then run
+# dotfile-installer/install.sh to link it to ~/.zsh/.ai.local (gitignored).
 
 # AI / API keys
 # export OPENAI_API_KEY=""

@@ -43,6 +43,18 @@ link_entries=(
 PRIVATE_GIT_ROOT="${PRIVATE_GIT_ROOT:-$HOME/Dropbox/Mackup/local-git}"
 PRIVATE_GITCONFIG="$DOTFILES_ROOT/git/private.gitconfig"
 
+# Secrets never enter any git repo. They live in SECRETS_DIR and are linked to
+# where tools expect them. Whether secrets sync across machines is decided by
+# what ~/.secrets is: a plain local directory (no sync), or a symlink to a
+# synced folder such as ~/Dropbox/Mackup/secrets. Nothing else changes.
+SECRETS_DIR="${SECRETS_DIR:-$HOME/.secrets}"
+secret_entries=(
+  "ai.local|$HOME/.zsh/.ai.local"
+  "aws|$HOME/.aws"
+  "netrc|$HOME/.netrc"
+  "ssh_config|$HOME/.ssh/config"
+)
+
 ensure_config_dir() {
   if [[ -L "$CONFIG_DIR" ]]; then
     local target
@@ -69,49 +81,81 @@ ensure_config_dir() {
 
 ensure_config_dir
 
-for entry in "${link_entries[@]}"; do
-  source_rel="${entry%%|*}"
-  target="${entry#*|}"
-  source="$DOTFILES_ROOT/$source_rel"
+# Link source -> target unless doing so would clobber or misplace something.
+link_path() {
+  local source="$1"
+  local target="$2"
 
   if [[ ! -e "$source" ]]; then
     echo "skip missing source: $source"
-    continue
+    return
   fi
 
   # An uninitialized submodule is an empty directory; don't link to it
   if [[ -d "$source" && -z "$(ls -A "$source")" ]]; then
     echo "skip empty source (uninitialized submodule?): $source"
-    continue
+    return
   fi
 
   # Guard against circular symlinks caused by $HOME pointing inside DOTFILES_ROOT
   if [[ "$target" == "$DOTFILES_ROOT"* ]]; then
     echo "skip dangerous target inside dotfiles root: $target"
-    continue
-  fi
-
-  # Guard against placing symlink inside an existing real directory
-  if [[ -d "$target" && ! -L "$target" ]]; then
-    echo "skip real directory (remove manually first): $target"
-    continue
+    return
   fi
 
   # Guard against re-running over an existing symlink — ln -s would silently
   # place a new symlink inside the symlinked directory instead of failing
   if [[ -L "$target" ]]; then
     echo "symlink: '$target' exists"
-    continue
+    return
+  fi
+
+  # Never replace real files or directories; the user moves them deliberately
+  if [[ -e "$target" ]]; then
+    echo "skip real file or directory (move it away first): $target"
+    return
   fi
 
   mkdir -p "$(dirname "$target")"
+  ln -s "$source" "$target"
+  echo "symlink src=$source to dst=$target..."
+}
 
-  if ln -s "$source" "$target" 2> /dev/null; then
-    echo "symlink src=$source to dst=$target..."
-  else
-    echo "symlink: '$target' exists"
-  fi
+for entry in "${link_entries[@]}"; do
+  link_path "$DOTFILES_ROOT/${entry%%|*}" "${entry#*|}"
 done
+
+ensure_secrets_dir() {
+  if [[ ! -e "$SECRETS_DIR" ]]; then
+    mkdir -m 700 "$SECRETS_DIR"
+    echo "created secrets dir: $SECRETS_DIR"
+  fi
+  chmod 700 "$SECRETS_DIR/"
+}
+
+# Link only the secrets that have been placed in SECRETS_DIR; tighten their
+# permissions first since some tools (ssh) refuse group/world-readable files.
+link_secrets() {
+  local entry name source
+  for entry in "${secret_entries[@]}"; do
+    name="${entry%%|*}"
+    source="$SECRETS_DIR/$name"
+    if [[ ! -e "$source" ]]; then
+      echo "secret not provided: $name"
+      continue
+    fi
+    if [[ -d "$source" ]]; then
+      find "$source" -type d -exec chmod 700 {} +
+      find "$source" -type f -exec chmod 600 {} +
+    else
+      chmod 600 "$source"
+    fi
+    link_path "$source" "${entry#*|}"
+  done
+}
+
+ensure_secrets_dir
+link_secrets
 
 # Enable repo-tracked git hooks (secret scanning before each commit)
 git -C "$DOTFILES_ROOT" config core.hooksPath hooks

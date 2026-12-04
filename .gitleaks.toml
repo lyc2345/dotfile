@@ -10,7 +10,8 @@ useDefault = true
 [[rules]]
 id = "literal-password-assignment"
 description = "Password/token/secret assigned a literal value instead of a $VARIABLE"
-regex = '''(?i)(passw(or)?d|passwd|pwd|secret|token)[A-Z_]*\s*[=:]\s*["']?([^\s"'$\{][^\s"']{3,})'''
+# First value char excludes $ { (variables) and - (shell ${VAR:-default}).
+regex = '''(?i)(passw(or)?d|passwd|pwd|secret|token)[A-Z_]*\s*[=:]\s*["']?([^\s"'$\{\-][^\s"']{3,})'''
 secretGroup = 3
 [[rules.allowlists]]
 description = "Placeholders and the marker left by history scrubbing"
