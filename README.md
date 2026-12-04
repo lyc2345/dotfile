@@ -108,10 +108,13 @@ cp ~/.dotfile/.zsh/.ai.local.example ~/.secrets/ai.local   # then fill in API ke
 Missing entries are skipped, and existing real files are never overwritten:
 move them into `~/.secrets` first.
 
-Whether secrets sync across machines depends only on what `~/.secrets` is:
-a plain directory stays local; replacing it with a symlink to a synced folder
-(e.g. `~/Dropbox/Mackup/secrets`) shares them. Override the location with
-`SECRETS_DIR`. SSH private keys are better generated per machine than synced.
+Secrets sync through Dropbox: `~/.secrets` is a symlink to
+`~/Dropbox/Mackup/secrets`. The installer creates that link whenever the
+Dropbox folder exists, and replaces an empty local `~/.secrets` left by a run
+before Dropbox finished syncing; a local `~/.secrets` with content is never
+merged automatically. Without Dropbox it falls back to a local, unsynced
+directory. Override with `SECRETS_DIR` / `SECRETS_SYNC_DIR`. SSH private keys
+are better generated per machine than synced.
 
 ### 6. Secret scanning
 

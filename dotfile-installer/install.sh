@@ -16,10 +16,11 @@ PRIVATE_GIT_ROOT="${PRIVATE_GIT_ROOT:-$HOME/Dropbox/Mackup/local-git}"
 PRIVATE_GITCONFIG="$DOTFILES_ROOT/git/private.gitconfig"
 
 # Secrets never enter any git repo. They live in SECRETS_DIR and are linked to
-# where tools expect them. Whether secrets sync across machines is decided by
-# what ~/.secrets is: a plain local directory (no sync), or a symlink to a
-# synced folder such as ~/Dropbox/Mackup/secrets. Nothing else changes.
+# where tools expect them. Syncing is decided only by what ~/.secrets is: a
+# symlink to SECRETS_SYNC_DIR (Dropbox) when that exists, else a local dir.
 SECRETS_DIR="${SECRETS_DIR:-$HOME/.secrets}"
+# When this exists, SECRETS_DIR is made a symlink to it (secrets sync via Dropbox)
+SECRETS_SYNC_DIR="${SECRETS_SYNC_DIR:-$HOME/Dropbox/Mackup/secrets}"
 secret_entries=(
   "ai.local|$HOME/.zsh/.ai.local"
   "aws|$HOME/.aws"
@@ -98,9 +99,24 @@ for entry in "${link_entries[@]}"; do
 done
 
 ensure_secrets_dir() {
-  if [[ ! -e "$SECRETS_DIR" ]]; then
-    mkdir -m 700 "$SECRETS_DIR"
-    echo "created secrets dir: $SECRETS_DIR"
+  # A first run before Dropbox synced leaves an empty local dir; swap it for
+  # the synced one once that appears. Never merge a non-empty local dir.
+  if [[ -d "$SECRETS_SYNC_DIR" && -d "$SECRETS_DIR" && ! -L "$SECRETS_DIR" ]]; then
+    if [[ -z "$(ls -A "$SECRETS_DIR")" ]]; then
+      rmdir "$SECRETS_DIR"
+    else
+      echo "secrets: $SECRETS_DIR is a local dir with content; move it into $SECRETS_SYNC_DIR to sync"
+    fi
+  fi
+
+  if [[ ! -e "$SECRETS_DIR" && ! -L "$SECRETS_DIR" ]]; then
+    if [[ -d "$SECRETS_SYNC_DIR" ]]; then
+      ln -s "$SECRETS_SYNC_DIR" "$SECRETS_DIR"
+      echo "secrets dir: $SECRETS_DIR -> $SECRETS_SYNC_DIR (synced)"
+    else
+      mkdir -m 700 "$SECRETS_DIR"
+      echo "created secrets dir: $SECRETS_DIR (local, not synced)"
+    fi
   fi
   chmod 700 "$SECRETS_DIR/"
 }
