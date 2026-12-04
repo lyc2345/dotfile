@@ -34,6 +34,7 @@ link_entries=(
   "nvim|$HOME/.config/nvim"
   "wezterm|$HOME/.config/wezterm"
   "karabiner|$HOME/.config/karabiner"
+  "mackup/applications|$HOME/.config/mackup/applications"
   # Private submodule (private:agent-skills.git); skipped until initialized
   "agent-skills|$HOME/agent-skills"
 )

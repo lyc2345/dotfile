@@ -98,6 +98,33 @@ cd ~/.dotfile && gitleaks git . --config .gitleaks.toml --redact
 
 Bypass only for a confirmed false positive: `git commit --no-verify`.
 
+### 7. App settings (Mackup)
+
+Dev tools live in this repo; [Mackup](https://github.com/lra/mackup) handles
+app settings git can't manage, stored in `~/Dropbox/Mackup`. Two configs,
+because a bare command applies to every app in its config (Mackup 0.11
+accepts one app name, e.g. `mackup backup magnet`), so each config stays
+safe to run without arguments:
+
+| Config | Mode | Apps | Why |
+|---|---|---|---|
+| `.mackup.cfg` (`~/.mackup.cfg`) | copy | magnet, istat-menus, terminal | `~/Library/Preferences` plists; macOS does not read symlinked plists |
+| `mackup/link.cfg` | link | xcode (snippets, color themes, key bindings) | plain files, safe to symlink |
+
+```bash
+mackup backup                                   # after changing app settings
+mackup restore                                  # new machine
+mackup -c ~/.dotfile/mackup/link.cfg link       # new machine: link Xcode data
+```
+
+Never run a bare `mackup link`: it would symlink the copy-mode plists.
+`mackup/applications/` (linked to `~/.config/mackup/applications`) holds
+custom app definitions; `xcode.cfg` overrides the built-in one to skip
+`com.apple.dt.Xcode.plist`. `git`, `git-hooks` and `ssh` are ignored because
+this repo and `~/.secrets` own them, but the ignore list only applies to bare
+commands: naming an app (`mackup backup git`) bypasses it, so never do that
+for those. Alfred and Dash use their own sync.
+
 ## Structure
 
 | Path | Purpose |
@@ -112,6 +139,7 @@ Bypass only for a confirmed false positive: `git commit --no-verify`.
 | `karabiner/` | Karabiner-Elements key mapping |
 | `hooks/` | Git hooks (gitleaks pre-commit) |
 | `.gitleaks.toml` | Secret scanning rules |
+| `.mackup.cfg`, `mackup/` | Mackup configs and custom app definitions |
 | `.hammerspoon/` | Hammerspoon automation scripts |
 | `ohmyzsh/` | Oh My Zsh (submodule) |
 | `powerlevel10k/` | Powerlevel10k theme (submodule) |
