@@ -204,7 +204,7 @@ bind main bco !bash ~/.dotfile/git-checkout-branch.sh
 bind main cp  !git cherry-pick %(commit)
 bind main cfu @git commit --fixup %(commit)
 bind main coc !git checkout %(commit)
-bind main cor !git checkout %(remote)
+bind main cor !git checkout %(remote)/%(branch)
 bind main coo ?>git checkout %(branch)
 bind main cob !git checkout -b "%(prompt Enter new branch name: )"
 bind main cs  !git switch "%(prompt Enter branch name: )"
@@ -270,20 +270,20 @@ bind tree V !vim %(file)
 # }}}
 # Refs {{{
 
+# %(branch) is the selected branch; %(ref) is NOT (it means the blame ref or HEAD).
 # Free prefix keys (defaults: r refs, d diff, D date, t tree)
 bind refs r  none
 bind refs d  none
 bind refs D  none
 bind refs t  none
 
-bind refs rbb ?git rebase %(ref)
-bind refs rbi ?git rebase -i %(ref)
-bind refs rsh ?@git reset --hard %(ref)
-bind refs coo !git switch %(ref)
-bind refs S   !git switch --track %(ref)  # local branch tracking a remote ref
+bind refs rbb ?git rebase %(branch)
+bind refs rbi ?git rebase -i %(branch)
+bind refs rsh ?@git reset --hard %(branch)
+bind refs coo !git switch %(branch)    # a remote branch gets a tracking local branch
 bind refs dd  ?@git branch -d %(branch)
 bind refs DD  ?@git branch -D %(branch)
-bind refs td  !tig %(ref)..%(branch)
+bind refs td  !tig HEAD..%(branch)     # commits the selected branch has and HEAD lacks
 
 # }}}
 # Status {{{
